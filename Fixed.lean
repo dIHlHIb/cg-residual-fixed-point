@@ -13,13 +13,12 @@ multiply-add may be fused or separate, and the choice may change from step to st
 * `matrix_values`, `start_values`, `target_values`: the stored data are exactly the numbers
   in the paper, no entry is changed by rounding.
 * `symmetric`, `positive_definite`, `square_completion`: the matrix is positive definite, for
-  integer vectors. The identity of `square_completion` extends this to real vectors on paper.
+  integer vectors. The real extension is proved in lean/Positive.lean.
 * `true_residual`: b - A x for the frozen x.
 * `negative6`: at p = 6 the second curvature is negative for every choice of fusion.
 * `cert7`, `cert24`, `cert53`: the two steps evaluated by the kernel, without the general proof.
 
 Exponents are unbounded, so overflow and underflow are excluded.
-No sorry, no native_decide, no axiom of our own.
 -/
 
 namespace FixedCG

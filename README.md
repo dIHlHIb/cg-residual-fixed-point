@@ -56,17 +56,18 @@ sh reproduce.sh
 * [limits.py](limits.py) computes the condition numbers and backward errors, and shows that pairwise summation makes the first denominator zero.
 * [native.c](native.c) gives an additional C11 check on binary32 and binary64 hardware. To run both versions with a C compiler, use `sh reproduce.sh native`.
 * [layout.py](layout.py) is optional and needs NumPy. It runs the same recurrence with library products.
-* [Fixed.lean](Fixed.lean) is a machine-checked proof of the theorem for every `p ≥ 7`. Run `lean Fixed.lean` with Lean 4.19.0. It takes about a minute and imports only `Std`.
+* Run `sh check-lean.sh` with Lean 4.19.0 to check [Fixed.lean](Fixed.lean), the real-number construction and the [extensions](lean/README.md). The distribution of Lean suffices.
 
 ## What Lean proves
 
 * `frozen` covers every precision `p ≥ 7`, every number of steps and every choice of fused or separate multiply-adds, which may differ from step to step. After each step the state equals the one in the table, and both divisors are positive.
 * `rn_nearest` and `rn_canon` show that the rounding function returns a nearest `p`-bit number and takes the even significand on ties.
 * `matrix_values`, `start_values` and `target_values` show that the stored matrix, the start and the final state are exactly the numbers given here.
-* `symmetric`, `square_completion` and `positive_definite` cover the matrix. Positivity is stated for integer vectors. The completed square is a polynomial identity, so it gives positivity for real vectors too, a step made only on paper.
+* `symmetric`, `square_completion` and `positive_definite` cover the matrix. These results in Fixed.lean concern integer coefficients and test vectors. `real_positive_definite` proves positivity on all nonzero real eight-vectors. `real_system` combines this with the exact stored matrix, symmetry, frozen iterates and positive divisors.
 * `negative6` proves the negative second curvature at six bits for every choice of fusion, and `true_residual` gives the exact residual of the frozen iterate.
+* `residual_size` gives both exact squared residual norms and the lower bounds relative to the initial norm. `backward_certificate` gives the squared estimate using 3‖x‖ for a denominator lower bound and the strict comparison with 1/(140t). `rayleigh` gives the two quotient witnesses and their ratio 768t² in integer coordinates.
 
-The file has no `sorry`, no `native_decide` and no axiom of its own. The reports printed at its end list only `propext`, `Classical.choice` and `Quot.sound`. The bounds on the condition number, the residual norm and the backward error are proved only in the paper. Exponents are unbounded in the Lean model as well.
+The axiom reports use at most `propext`, `Classical.choice` and `Quot.sound`. The spectral and induced-norm interpretations of the certificates, pairwise summation and implementation tests remain outside Lean. Exponents are unbounded. The paper's "Formal proof" paragraph describes Fixed.lean alone, before these extensions.
 
 ## Limits
 
@@ -80,6 +81,6 @@ The file has no `sorry`, no `native_decide` and no axiom of its own. The reports
 
 ## Authorship and review
 
-Proofs, programs and text were produced with heavy use of AI systems. Two further AI reviews, by sessions that did not write the work, re-derived the proof on paper and compared the Lean statement with the paper. **No human expert or journal has reviewed this work.**
+Proofs, programs and text were produced with heavy use of AI systems. For the original version, two further AI reviews, by sessions that did not write the work, re-derived the proof on paper and compared the Lean statement with the paper. The added real proofs, estimates and documentation used AI assistance. An independent AI reader compared the added Lean statements with the text. **No human expert or journal has reviewed this work.**
 
 Code is under MIT. Text is under CC BY 4.0. See [LICENSE](LICENSE).
