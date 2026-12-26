@@ -1,0 +1,147 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\DeclareSymbolFont{symbols}{OMS}{cmsy}{m}{n}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\makeatletter
+\def\ps@note{%
+ \def\@oddhead{\vbox{\hbox to\textwidth{\small Numerical linear algebra\hfil A fixed point of rounded conjugate gradients}\vskip3pt\hrule}}%
+ \def\@oddfoot{{\small dIHlHIb}\hfil\thepage}%
+ \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{note}
+\setlength{\headheight}{15pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\newcommand{\heading}[1]{\par\medskip{\large\bfseries #1}\par\nobreak}
+\newcommand{\lead}[1]{\textbf{#1}\enspace}
+\newcommand{\titleline}[1]{{\LARGE\bfseries #1\par}}
+\newcommand{\byline}[1]{{\small #1\par}\medskip}
+\begin{document}
+\titleline{A fixed point of rounded conjugate gradients\\ on an extremely ill-conditioned system}
+\byline{dIHlHIb \quad 25 December 2026}
+
+\lead{Abstract.} For every binary precision of at least seven bits we give an exactly representable 8 by 8 symmetric positive definite system on which unrestarted conjugate gradients (CG), rounded in a fixed left-to-right order, is stuck after one step. The iterate, the residual, the direction and the stored squared residual norm never change again, although every computed denominator is positive and the stored residual is large. The system is extremely ill-conditioned, with condition number about $3.66\cdot 10^{17}$ at 24 bits and $1.05\cdot 10^{35}$ at 53 bits. The normwise backward error is already below the unit roundoff after the first step, and balanced pairwise summation destroys the example. We see no direct practical danger in it.
+
+\lead{Prior work.} Greenbaum [1] analyzed the gap between true and updated residuals. Problem 2.15 of the Simons workshop report [2] asks when the updated residuals in CG or steepest descent fall below machine precision, or for examples where they do not. Sinha [3, Theorem 1] already answers this request with a two-cycle of steepest descent on a much milder 2 by 2 system. The CG example in Proposition 5 there stops at a zero first denominator. Washizawa [4, Theorems 4 and 5] argues that loss of trailing digits does not stop the recursive residual of CG. That argument takes each computed residual to be within a relative roundoff of the exact one, which fails here from the first step on, since the exact first step length $\rho/b^TAb=256t^2$ is half the computed one.
+
+\lead{What is left as new.} Only the case of unrestarted CG with positive computed curvature in every step. We found no earlier example of this kind, but priority is not certified.
+
+\heading{1. Arithmetic and construction}
+Write $t=2^p$, where $p$ includes the leading bit, and let $u=1/t$. Use unbounded exponents and rounding to nearest with ties to even. Write $F$ for this rounding. Reduce dot products, including matrix rows, in increasing index order from zero. Each update $s+ab$ may use either $F(s+F(ab))$ or $F(s+ab)$, independently. Subtraction uses a signed operand. Round each division. No reassociation is allowed.
+
+Start with $x=0$, $r=h=b$ and $\rho=r^T r$, with $b$ the vector of eight ones. A step computes, in order and with the preceding rounding conventions,
+\[
+ q=Ah,\quad D=h^T q,\quad \alpha=\rho/D,\quad x'=x+\alpha h,\quad r'=r-\alpha q,
+\]
+\[
+ \rho'=(r')^T r',\quad \beta=\rho'/\rho,\quad h'=r'+\beta h.
+\]
+Use the Laplacian of the path $(2,1,3,4,5,6,7,8)$, with weight two on the first edge and one elsewhere. Set the following additional off-diagonal entries and their transposes, leaving the diagonal unchanged.
+\[
+ A_{18}=e,\quad A_{38}=-e,\quad A_{48}=d,\qquad e=(5t+16)/(128t^2),\quad d=1/(64t^2).
+\]
+\lead{Theorem.} For every integer $p\ge 7$ the matrix is positive definite. Put $R=20t+64$ and $P=100t^2+640t$. For every step number $k\ge 1$ the state after $k$ steps equals
+\[
+ x=512t^2 b,\quad r=(-R,1,R,-7,1,1,1,1)^T,\quad h=P b,\quad \rho=8P.
+\]
+Both $D$ and $\rho$ are positive in every step. The cutoff seven is sharp for this formula. At $p=6$ the second $D$ is negative.
+
+\heading{2. Positive definiteness and the first step}
+The matrix in the order used for the computation is
+\[
+A=\begin{bmatrix}
+3&-2&-1&0&0&0&0&e\\
+-2&2&0&0&0&0&0&0\\
+-1&0&2&-1&0&0&0&-e\\
+0&0&-1&2&-1&0&0&d\\
+0&0&0&-1&2&-1&0&0\\
+0&0&0&0&-1&2&-1&0\\
+0&0&0&0&0&-1&2&-1\\
+e&0&-e&d&0&0&-1&1
+\end{bmatrix}.
+\]
+For a test vector $z$, write $y_1=z_2-z_1$, $y_2=z_1-z_3$ and $y_i=z_i-z_{i+1}$ for $3\le i\le 7$. Set $v=z_8$. These are invertible coordinates. Completing squares gives
+\[
+ z^T A z=2y_1^2+(y_2+ev)^2+y_3^2+\sum_{i=4}^7 (y_i+dv)^2+(2d-e^2-4d^2)v^2.
+\]
+Indeed, the added cross terms before completion are $2evy_2$ and $2dvz_4$. Since $e<1/(24t)$ and $d=1/(64t^2)$, the last coefficient is positive.
+
+\lead{Spacing.} For $B$ a power of two the spacing in $[B,2B)$ is $2B/t$. For example, $5t+16$ is divisible by eight, the spacing at that size, so $e$ is represented exactly. All other matrix entries are also exact. We use relative rounding error at most $u$.
+
+\lead{First product.} Initially $\rho=8$. In row eight the entries $e$ and $-e$ cancel, then $d$ is lost on adding $-1$, since $d<1/(2t)$. The final addition of one gives zero. The other rows give
+\[
+ q=(e,0,-e,d,0,0,0,0)^T,\qquad D=d,\qquad \alpha=512t^2.
+\]
+Scaling by this power of two is exact. In particular $\alpha e=R$. Both $R$ and $-R$ have spacing 32 on either side, so adding one to either rounds back. Also $\alpha d=8$. This proves the stated values of $x$ and $r$ after the step.
+
+\lead{Norm and direction.} The exact square and its rounded value are
+\[
+ R^2=400t^2+2560t+4096,\qquad F(R^2)=400t^2+2560t=4P.
+\]
+The spacing is $512t$, the first two terms are multiples of it, and $4096<256t$. Adding one to the stored square has no effect. Accumulating the next square gives $8P$ even with fusion, since the possible extra $4096$ is below half the new spacing. Each remaining contribution is at most 49 and is lost individually.
+
+Thus the first $\beta$ equals $P$. Its spacing is $128t$, and every entry of the new residual has magnitude at most $R<64t$. Adding this residual to $P b$ leaves $P b$ unchanged. We have reached the claimed state.
+
+\heading{3. Why the next step changes nothing}
+The direction now has eight identical entries. The decisive rounding takes place at the very start of row one. Since the spacing at $3P$ is $512t$,
+\[
+ 3P=300t^2+1920t,\qquad F(3P)=300t^2+2048t=3P+128t.
+\]
+Here $300t^2$ is a multiple of $512t$ for $p\ge 7$. Subtracting $2P$ gives the representable $P+128t$ and subtracting $P$ leaves $128t$. This happens even with fusion because the first accumulator is zero.
+
+\lead{Matrix product.} We have $100t^2<P\le 105t^2$, $0<eP<4.21t$ and $dP<1.65$. The final term in row one adds $eP$ with or without a preliminary rounding. Rows three and four cancel their Laplacian terms exactly before the last column. Thus, using $u\le 1/128$,
+\[
+ 127t<q_1<134t,\qquad -4.3t<q_3<0,\qquad 0<q_4<2.
+\]
+All other components vanish. In row eight the first product rounds to $F(eP)$. Subtracting $eP$ leaves magnitude at most $(1+u)u eP<4.3$, also covering separate rounding. After the $dP$ contribution the magnitude is below 7. Adding $-P$ loses this remainder since $7<64t$, and adding $P$ gives zero.
+
+\lead{Positive curvature.} In units of $tP$ the first dot-product term exceeds $127(0.99)$ and the possible negative term has magnitude at most $4.3(1.01)$. Allowing a factor $0.99$ at each of the next two nontrivial additions gives
+\[
+ D/(tP)>(127(0.99)-4.3(1.01))(0.99)^2>118,\qquad 0<\alpha<0.07/t.
+\]
+Here the fourth contribution is positive and $\rho=8P$. In particular no breakdown has occurred.
+
+\lead{Absorption.} Even with a factor $1.01$ for a separately rounded product, the positive increment of each $x$ entry is below $8t$. Half the upward spacing is $512t$. The residual changes before the final roundings have magnitudes below 10, 0.31 and $0.15/t$ in positions one, three and four. The corresponding half spacings are 16, 16 and $4/t$. Hence both vectors round back unchanged.
+
+The norm computation again gives $8P$, so $\beta=1$. As on the first step, adding $r$ to $P b$ has no effect. Induction proves the theorem, even if the choices of fusion change at every step.
+
+\lead{Precision cutoff.} At $p=6$ we have $t=64$, $R=1344$, $P=450560$ and $F(R^2)=1802240$. The square completion and first step still apply. Now $3P$ is $41.25$ spacings of size $512t$, so $F(3P)=3P-128t$. The first three terms in row one leave $-8192$. Here $eP=288.75$ and $F(eP)=288$. Either choice gives $q_1=-7936$. Also $q_3=-288$ and $q_4=55/32$. In row eight the remainder before adding $-P$ is below 3 in magnitude, so $q_8=0$. All other entries vanish. In units of $2^{26}$, the rounded partial sums for $D$ at indices one, three and four are $-53$, $-55$ and $-55$ with or without fusion. Thus $D<0$. This cutoff concerns only this construction.
+
+\heading{4. Interpretation and limits}
+\lead{Residual size.} Initially the stored residual equals $b$. Subsequently its first and third coordinates alone contribute $2R^2$ to its exact squared norm, giving a residual norm relative to the initial one of at least $R/2$. The true residual also stays large. Direct evaluation in exact arithmetic gives
+\[
+ b-Ax=(1-R,1,1+R,-7,1,1,1,-7)^T.
+\]
+In particular the gap in the eighth coordinate is eight. Monitoring the stored norm and checking positive curvature cannot by themselves guarantee progress. For a deterministic implementation with no other evolving state, detecting equality of successive full states certifies repetition.
+
+\lead{Conditioning.} The Rayleigh quotient of $b$ is $d/4$, while the first coordinate vector has quotient three. Consequently $\kappa_2(A)\ge 12/d=768t^2$. The computed values are about $2.13\cdot 10^{7}$, $3.66\cdot 10^{17}$ and $1.05\cdot 10^{35}$ at 7, 24 and 53 bits. The matrix is thus far beyond the range $\kappa_2(A)u<1$ in which one expects an accurate solution. The example says nothing about well-conditioned systems and gives no frequency estimate. In fact the normwise backward error is small. With Euclidean norms and the induced matrix norm, $\|b-Ax\|^2=2R^2+104$, $\|A\|\ge 3$ and $\|x\|=512t^2\|b\|$. Hence
+\[
+ \|b-Ax\|/(\|A\|\,\|x\|+\|b\|) \le (R+1)/(3072t^2)<u/140.
+\]
+
+So a stopping test on the backward error can accept the first iterate, while a test for a residual smaller than $b$ never succeeds.
+
+\lead{Order of summation.} The order matters. Keep everything else and add only the terms of $D$ in balanced pairs. The first four terms give $(e+0)+(-e+d)$. The spacing at $e$ is $1/(16t^2)=4d$, so $-e+d$ rounds to $-e$, the sum is zero, and the first division is undefined. The same happens if the matrix rows are added in balanced pairs. Library calls behave accordingly. In one test with NumPy 2.0.2 and the Accelerate BLAS on an arm64 processor, in float32 and in float64, the matrix stored by columns gave the frozen state, and the same matrix stored by rows gave $D=0$ in the first step.
+
+\lead{Scope.} The theorem concerns the stated recurrence and order without restarts, preconditioning, residual replacement or stopping tests. It gives no conclusion for extended accumulators or a different expression for the step length. The exponent assumption excludes overflow and underflow.
+
+\heading{5. Reproduction and review}
+The program \texttt{check.py} rounds exact fractions and checks positive definiteness by rational elimination. It verifies the first two states for each precision from 7 to 113 with separate and with fused operations, and the values above at $p=6$. The program \texttt{mixed.py} encloses all mixtures of the two at these precisions. A C11 program repeats the two steps in binary32 and binary64. The program \texttt{limits.py} computes the condition numbers, the backward errors and the failure of pairwise summation, and \texttt{layout.py} is the NumPy test. The proof in Sections 2 and 3 covers arbitrary mixtures and all precisions $p\ge 7$.
+
+\lead{Formal proof.} The file \texttt{Fixed.lean} proves the theorem in Lean 4.19.0 without Mathlib, for every $p\ge 7$, every number of steps and every choice of fusion, which may change from step to step. It also proves that its rounding function is rounding to nearest with ties to even, that the stored matrix and states have exactly the stated values, the completed square, the negative second $D$ at $p=6$ for every choice of fusion, and the formula for $b-Ax$ in Section 4. Lean states positive definiteness for integer vectors. The completed square is a polynomial identity and extends this to real vectors, a step made only here. The bounds in Section 4 on the residual norm, the condition number and the backward error are also proved only on paper. The Lean file uses no axioms beyond the three standard ones.
+
+Proofs, programs and text were produced with heavy use of AI systems. Two further AI reviews, by sessions that did not write the work, re-derived the proof on paper and compared the Lean statement with this text. No human expert or journal has reviewed this work.
+
+\heading{References}
+[1] A. Greenbaum. Estimating the attainable accuracy of recursively computed residual methods. SIAM Journal on Matrix Analysis and Applications 18(3), 535--551, 1997. DOI 10.1137/S0895479895284944.
+
+[2] N. Amsel et al. Linear Systems and Eigenvalue Problems: Open Questions from a Simons Workshop. arXiv:2602.05394v3, 2026. Section 2.6, Problem 2.15.
+
+[3] M. Sinha. Finite-Precision Symmetric Krylov Methods: Exact Rounding Examples, Block Paige Identities, and a Variable-Block Lanczos Model. arXiv:2609.08066, 2026.
+
+[4] T. Washizawa. On the Behavior of the Residual in Conjugate Gradient Method. Applied Mathematics 1(3), 211--214, 2010. DOI 10.4236/am.2010.13025. See also arXiv:1301.4749.
+\end{document}

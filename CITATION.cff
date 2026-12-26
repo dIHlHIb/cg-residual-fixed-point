@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Please cite this research note if you use its construction."
+title: "A fixed point of rounded conjugate gradients on an extremely ill-conditioned system"
+authors:
+  - name: "dIHlHIb"
+type: software
+version: "0.1.0"
+license:
+  - MIT
+  - CC-BY-4.0
+abstract: "For every binary precision of at least seven bits with sufficient exponent range, an explicit, extremely ill-conditioned symmetric positive definite system in eight dimensions makes unrestarted conjugate gradients reach a nonzero-residual fixed point after one step under a specified left-to-right rounding order, with positive computed curvature. Includes a Lean 4 proof and exact reproduction programs."
+keywords:
+  - conjugate gradients
+  - finite precision
+  - residuals
