@@ -67,7 +67,7 @@ sh reproduce.sh
 * `negative6` proves the negative second curvature at six bits for every choice of fusion, and `true_residual` gives the exact residual of the frozen iterate.
 * `residual_size` gives both exact squared residual norms and the lower bounds relative to the initial norm. `backward_certificate` gives the squared estimate using 3‖x‖ for a denominator lower bound and the strict comparison with 1/(140t). `rayleigh` gives the two quotient witnesses and their ratio 768t² in integer coordinates.
 
-The axiom reports use at most `propext`, `Classical.choice` and `Quot.sound`. The spectral and induced-norm interpretations of the certificates, pairwise summation and implementation tests remain outside Lean. Exponents are unbounded. The paper's "Formal proof" paragraph describes Fixed.lean alone, before these extensions.
+The axiom reports use at most `propext`, `Classical.choice` and `Quot.sound`. The spectral and induced-norm interpretations of the certificates, pairwise summation and implementation tests remain outside Lean. Exponents are unbounded.
 
 ## Limits
 
@@ -81,6 +81,6 @@ The axiom reports use at most `propext`, `Classical.choice` and `Quot.sound`. Th
 
 ## Authorship and review
 
-Proofs, programs and text were produced with heavy use of AI systems. For the original version, two further AI reviews, by sessions that did not write the work, re-derived the proof on paper and compared the Lean statement with the paper. The added real proofs, estimates and documentation used AI assistance. An independent AI reader compared the added Lean statements with the text. **No human expert or journal has reviewed this work.**
+AI systems wrote the proofs, programs and text. For the original version, two further AI reviews, by AI systems that did not write the work, re-derived the proof on paper and compared the Lean statement with the paper. The added real proofs, estimates and documentation used AI assistance. An independent AI reader compared the added Lean statements with the text. **No human or journal has reviewed this work.**
 
 Code is under MIT. Text is under CC BY 4.0. See [LICENSE](LICENSE).

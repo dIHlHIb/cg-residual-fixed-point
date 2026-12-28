@@ -8,7 +8,7 @@ Python checks cover p = 6 through 113. The C test covers p = 24 and 53 with sepa
 
 ## Lean 4.19.0
 
-Run `sh check-lean.sh` for the full development with the standard Lean distribution. [Fixed.lean](Fixed.lean) alone imports only Std. The paper's verification section describes that earlier scope. The axiom reports list only propext, Classical.choice and Quot.sound.
+Run `sh check-lean.sh` for the full development with the standard Lean distribution. [Fixed.lean](Fixed.lean) alone imports only Std. The axiom reports list only propext, Classical.choice and Quot.sound.
 
 * **Proven for every p ≥ 7.** `frozen` gives the state after every step and positive divisors, for every choice of fused or separate multiply-adds, also changing from step to step. The order of operations is that of the paper.
 * **Definitions checked in Lean.** `rn_nearest` and `rn_canon` characterize the rounding as nearest, ties to even. `matrix_values`, `start_values` and `target_values` give the exact stored numbers.

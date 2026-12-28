@@ -1,6 +1,6 @@
 # Checking the CG example
 
-Author dIHlHIb. AI-assisted work without human review.
+Author dIHlHIb. AI-generated work without human review.
 
 From the package root run `sh check-lean.sh` with Lean 4.19.0 on PATH. This builds one source at a time in a temporary directory and prints the axiom dependencies. It requires no external packages.
 
